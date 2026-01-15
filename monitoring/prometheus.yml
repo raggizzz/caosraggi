@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # NossoFlix Chaos Proxy - rodando localmente
+  - job_name: "nossoflix-proxy"
+    static_configs:
+      - targets: ["host.docker.internal:4000"]
+    scrape_interval: 5s
+    metrics_path: /metrics

@@ -1,0 +1,97 @@
+version: '3.8'
+
+# ============================================
+# NOSSOFLIX - OBSERVABILITY STACK
+# ============================================
+# O Chaos Proxy roda LOCALMENTE (node backend/server.js)
+# Apenas observability no Docker
+#
+# URLs:
+# - Chaos Proxy:    http://localhost:4000 (rodar local)
+# - Chaos Panel:    http://localhost:4002
+# - Grafana:        http://localhost:4001 (admin/nossoflix123)
+# - Prometheus:     http://localhost:4090
+# - Jaeger:         http://localhost:4016
+
+services:
+  # ============================================
+  # CHAOS PANEL - Control Interface
+  # ============================================
+  chaos-panel:
+    image: nginx:alpine
+    container_name: nossoflix-chaos-panel
+    ports:
+      - "4002:80"
+    volumes:
+      - ./chaos-panel:/usr/share/nginx/html:ro
+    restart: unless-stopped
+    networks:
+      - nossoflix-net
+
+  # ============================================
+  # PROMETHEUS - Metrics Collection
+  # ============================================
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    container_name: nossoflix-prom
+    ports:
+      - "4090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+    networks:
+      - nossoflix-net
+
+  # ============================================
+  # GRAFANA - Visualization
+  # ============================================
+  grafana:
+    image: grafana/grafana:10.2.2
+    container_name: nossoflix-graf
+    ports:
+      - "4001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=nossoflix123
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+    restart: unless-stopped
+    networks:
+      - nossoflix-net
+    depends_on:
+      - prometheus
+
+  # ============================================
+  # JAEGER - Distributed Tracing
+  # ============================================
+  jaeger:
+    image: jaegertracing/all-in-one:1.52
+    container_name: nossoflix-jaeger
+    ports:
+      - "4016:16686"
+      - "4317:4317"
+      - "4318:4318"
+      - "6831:6831/udp"
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    restart: unless-stopped
+    networks:
+      - nossoflix-net
+
+networks:
+  nossoflix-net:
+    driver: bridge
+
+volumes:
+  grafana-data:

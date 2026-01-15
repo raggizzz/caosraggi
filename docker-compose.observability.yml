@@ -1,0 +1,92 @@
+version: '3.8'
+
+# ============================================
+# NOSSOFLIX - Observability Stack
+# ============================================
+# Local infrastructure for chaos engineering demo
+# 
+# Run: docker-compose -f docker-compose.observability.yml up -d
+# 
+# Services (usando portas alternativas para não conflitar):
+# - Prometheus: http://localhost:9092
+# - Grafana: http://localhost:3003 (admin/nossoflix123)
+# - Jaeger: http://localhost:16687
+# - Pushgateway: http://localhost:9093
+
+services:
+  # ============================================
+  # PROMETHEUS - Metrics Collection
+  # ============================================
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    container_name: nossoflix-prometheus
+    ports:
+      - "9092:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./observability/alerts.yml:/etc/prometheus/alerts.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.enable-lifecycle'
+    restart: unless-stopped
+    networks:
+      - nossoflix-network
+
+  # ============================================
+  # GRAFANA - Visualization
+  # ============================================
+  grafana:
+    image: grafana/grafana:10.2.2
+    container_name: nossoflix-grafana
+    ports:
+      - "3003:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=nossoflix123
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+      - grafana-nossoflix:/var/lib/grafana
+    restart: unless-stopped
+    networks:
+      - nossoflix-network
+    depends_on:
+      - prometheus
+
+  # ============================================
+  # JAEGER - Distributed Tracing
+  # ============================================
+  jaeger:
+    image: jaegertracing/all-in-one:1.52
+    container_name: nossoflix-jaeger
+    ports:
+      - "16687:16686"
+      - "4319:4317"
+      - "4320:4318"
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    restart: unless-stopped
+    networks:
+      - nossoflix-network
+
+  # ============================================
+  # PUSHGATEWAY - For client-side metrics
+  # ============================================
+  pushgateway:
+    image: prom/pushgateway:v1.6.2
+    container_name: nossoflix-pushgateway
+    ports:
+      - "9093:9091"
+    restart: unless-stopped
+    networks:
+      - nossoflix-network
+
+networks:
+  nossoflix-network:
+    driver: bridge
+
+volumes:
+  grafana-nossoflix:

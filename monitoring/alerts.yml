@@ -1,0 +1,211 @@
+groups:
+  # ============================================
+  # SLO ALERTS
+  # ============================================
+  - name: slo-alerts
+    rules:
+      - alert: SLO_AvailabilityWarning
+        expr: nossoflix_slo_availability_percent < 99.9
+        for: 30s
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "⚠️ Availability SLO at risk"
+          description: 'Availability is {{ $value | printf "%.2f" }}% (target: 99.9%)'
+
+      - alert: SLO_AvailabilityCritical
+        expr: nossoflix_slo_availability_percent < 99.5
+        for: 15s
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "🔴 CRITICAL: Availability below SLA!"
+          description: 'Availability dropped to {{ $value | printf "%.2f" }}%'
+
+      - alert: SLO_ErrorBudgetLow
+        expr: nossoflix_slo_error_budget_remaining < 50
+        for: 1m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "💰 Error budget below 50%"
+          description: 'Only {{ $value | printf "%.1f" }}% of error budget remaining'
+
+      - alert: SLO_ErrorBudgetExhausted
+        expr: nossoflix_slo_error_budget_remaining < 10
+        for: 30s
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "🚨 Error budget nearly exhausted!"
+          description: 'Only {{ $value | printf "%.1f" }}% remaining. Stop all changes!'
+
+  # ============================================
+  # LATENCY ALERTS
+  # ============================================
+  - name: latency-alerts
+    rules:
+      - alert: HighLatencyP99
+        expr: histogram_quantile(0.99, rate(nossoflix_http_request_duration_seconds_bucket[5m])) > 1
+        for: 30s
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "⏱️ P99 latency above 1 second"
+          description: 'P99 latency is {{ $value | printf "%.2f" }}s'
+
+      - alert: CriticalLatency
+        expr: histogram_quantile(0.99, rate(nossoflix_http_request_duration_seconds_bucket[5m])) > 3
+        for: 15s
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "🐢 CRITICAL: P99 latency above 3 seconds!"
+          description: "Users are experiencing severe delays"
+
+  # ============================================
+  # ERROR RATE ALERTS
+  # ============================================
+  - name: error-alerts
+    rules:
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(nossoflix_http_requests_total{status_code=~"5.."}[5m])) 
+          / sum(rate(nossoflix_http_requests_total[5m])) * 100 > 1
+        for: 30s
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "💥 Error rate above 1%"
+          description: 'Error rate is {{ $value | printf "%.2f" }}%'
+
+      - alert: CriticalErrorRate
+        expr: |
+          sum(rate(nossoflix_http_requests_total{status_code=~"5.."}[5m])) 
+          / sum(rate(nossoflix_http_requests_total[5m])) * 100 > 5
+        for: 15s
+        labels:
+          severity: critical
+          team: backend
+        annotations:
+          summary: "🔥 CRITICAL: Error rate above 5%!"
+          description: '{{ $value | printf "%.2f" }}% of requests are failing'
+
+  # ============================================
+  # CIRCUIT BREAKER ALERTS
+  # ============================================
+  - name: circuit-breaker-alerts
+    rules:
+      - alert: CircuitBreakerOpen
+        expr: nossoflix_circuit_breaker_state == 2
+        for: 5s
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "🔌 Circuit Breaker is OPEN!"
+          description: "Circuit breaker tripped due to too many failures"
+
+      - alert: CircuitBreakerHalfOpen
+        expr: nossoflix_circuit_breaker_state == 1
+        for: 10s
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "🔌 Circuit Breaker testing recovery"
+          description: "System is testing if service has recovered"
+
+  # ============================================
+  # CHAOS ALERTS
+  # ============================================
+  - name: chaos-alerts
+    rules:
+      - alert: ChaosExperimentActive
+        expr: sum(nossoflix_chaos_experiment_active) > 0
+        for: 5s
+        labels:
+          severity: info
+          team: sre
+        annotations:
+          summary: "🔥 Chaos experiment running"
+          description: "{{ $value }} chaos experiment(s) currently active"
+
+      - alert: ChaosHighLatencyInjection
+        expr: nossoflix_chaos_latency_ms > 2000
+        for: 5s
+        labels:
+          severity: warning
+          team: sre
+        annotations:
+          summary: "⏱️ High latency injection active"
+          description: "Chaos injecting {{ $value }}ms of latency"
+
+      - alert: ChaosHighErrorRate
+        expr: nossoflix_chaos_error_rate > 30
+        for: 5s
+        labels:
+          severity: warning
+          team: sre
+        annotations:
+          summary: "💥 High error injection active"
+          description: "Chaos injecting {{ $value }}% error rate"
+
+  # ============================================
+  # RESOURCE ALERTS
+  # ============================================
+  - name: resource-alerts
+    rules:
+      - alert: HighMemoryUsage
+        expr: process_resident_memory_bytes / 1024 / 1024 > 500
+        for: 1m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "🧠 High memory usage"
+          description: 'Process using {{ $value | printf "%.0f" }}MB of memory'
+
+      - alert: HighRequestsInFlight
+        expr: sum(nossoflix_http_requests_in_flight) > 50
+        for: 30s
+        labels:
+          severity: warning
+          team: backend
+        annotations:
+          summary: "📈 Many concurrent requests"
+          description: "{{ $value }} requests currently in flight"
+
+  # ============================================
+  # BUSINESS ALERTS
+  # ============================================
+  - name: business-alerts
+    rules:
+      - alert: NoTraffic
+        expr: sum(rate(nossoflix_http_requests_total[5m])) == 0
+        for: 2m
+        labels:
+          severity: warning
+          team: business
+        annotations:
+          summary: "📉 No traffic detected"
+          description: "No requests in the last 5 minutes"
+
+      - alert: AuthFailuresHigh
+        expr: |
+          sum(rate(nossoflix_auth_attempts_total{status="failed"}[5m]))
+          / sum(rate(nossoflix_auth_attempts_total[5m])) * 100 > 50
+        for: 1m
+        labels:
+          severity: warning
+          team: security
+        annotations:
+          summary: "🔐 High authentication failure rate"
+          description: '{{ $value | printf "%.1f" }}% of login attempts failing'

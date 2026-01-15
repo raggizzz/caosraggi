@@ -1,0 +1,860 @@
+{
+    "uid": "nossoflix-main",
+    "title": "🎬 NossoFlix - Chaos Engineering",
+    "tags": [
+        "nossoflix",
+        "chaos",
+        "sre",
+        "slo"
+    ],
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "refresh": "5s",
+    "time": {
+        "from": "now-15m",
+        "to": "now"
+    },
+    "panels": [
+        {
+            "id": 1,
+            "title": "🎯 Availability SLO",
+            "type": "gauge",
+            "gridPos": {
+                "h": 6,
+                "w": 4,
+                "x": 0,
+                "y": 0
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_slo_availability_percent",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "min": 95,
+                    "max": 100,
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "#F2495C",
+                                "value": null
+                            },
+                            {
+                                "color": "#FF9830",
+                                "value": 99
+                            },
+                            {
+                                "color": "#37872D",
+                                "value": 99.9
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": 2,
+            "title": "💰 Error Budget",
+            "type": "gauge",
+            "gridPos": {
+                "h": 6,
+                "w": 4,
+                "x": 4,
+                "y": 0
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_slo_error_budget_remaining",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "min": 0,
+                    "max": 100,
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "#F2495C",
+                                "value": null
+                            },
+                            {
+                                "color": "#FF9830",
+                                "value": 25
+                            },
+                            {
+                                "color": "#37872D",
+                                "value": 50
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": 3,
+            "title": "🔌 Circuit Breaker",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 4,
+                "x": 8,
+                "y": 0
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_circuit_breaker_state",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "mappings": [
+                        {
+                            "type": "value",
+                            "options": {
+                                "0": {
+                                    "text": "✅ CLOSED",
+                                    "color": "green"
+                                },
+                                "1": {
+                                    "text": "🟡 HALF-OPEN",
+                                    "color": "yellow"
+                                },
+                                "2": {
+                                    "text": "🔴 OPEN",
+                                    "color": "red"
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            "options": {
+                "colorMode": "background"
+            }
+        },
+        {
+            "id": 4,
+            "title": "🔥 Active Chaos",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 4,
+                "x": 8,
+                "y": 3
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "sum(nossoflix_chaos_experiment_active)",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "mappings": [
+                        {
+                            "type": "value",
+                            "options": {
+                                "0": {
+                                    "text": "✅ STABLE",
+                                    "color": "green"
+                                }
+                            }
+                        },
+                        {
+                            "type": "range",
+                            "options": {
+                                "from": 1,
+                                "to": 10,
+                                "result": {
+                                    "text": "🔥 CHAOS",
+                                    "color": "red"
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            "options": {
+                "colorMode": "background"
+            }
+        },
+        {
+            "id": 50,
+            "title": "📊 Total Requests",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 4,
+                "x": 12,
+                "y": 0
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "sum(nossoflix_http_requests_total)",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "#58a6ff",
+                                "value": null
+                            }
+                        ]
+                    }
+                }
+            },
+            "options": {
+                "graphMode": "none",
+                "colorMode": "value"
+            }
+        },
+        {
+            "id": 51,
+            "title": "❌ Failed (15m)",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 4,
+                "x": 12,
+                "y": 3
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "sum(increase(nossoflix_http_requests_total{status_code=~\"5..\"}[15m]))",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "#3fb950",
+                                "value": null
+                            },
+                            {
+                                "color": "#f85149",
+                                "value": 1
+                            }
+                        ]
+                    }
+                }
+            },
+            "options": {
+                "graphMode": "none",
+                "colorMode": "value"
+            }
+        },
+        {
+            "id": 7,
+            "title": "⏱️ P99 Latency",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 3,
+                "x": 16,
+                "y": 0
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.99, sum(rate(nossoflix_http_request_duration_seconds_bucket[1m])) by (le))",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "s",
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 0.5
+                            },
+                            {
+                                "color": "red",
+                                "value": 2
+                            }
+                        ]
+                    }
+                }
+            },
+            "options": {
+                "graphMode": "area"
+            }
+        },
+        {
+            "id": 5,
+            "title": "📈 Requests/sec",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 3,
+                "x": 16,
+                "y": 3
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "sum(rate(nossoflix_http_requests_total[1m]))",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "reqps"
+                }
+            },
+            "options": {
+                "graphMode": "area"
+            }
+        },
+        {
+            "id": 8,
+            "title": "🧠 Memory Pressure",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 3,
+                "x": 19,
+                "y": 0
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_chaos_memory_allocated_mb",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "decmbytes",
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 50
+                            },
+                            {
+                                "color": "red",
+                                "value": 100
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": 9,
+            "title": "💻 CPU Load",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 3,
+                "x": 19,
+                "y": 3
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_chaos_cpu_load_percent",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 30
+                            },
+                            {
+                                "color": "red",
+                                "value": 60
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": 21,
+            "title": "⛔ CB Failures",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 3,
+                "x": 22,
+                "y": 0
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_circuit_breaker_failures",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 5
+                            },
+                            {
+                                "color": "red",
+                                "value": 10
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": 22,
+            "title": "🔄 GC Pressure",
+            "type": "stat",
+            "gridPos": {
+                "h": 3,
+                "w": 3,
+                "x": 22,
+                "y": 3
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_gc_pressure_percent",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "thresholds": {
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 50
+                            },
+                            {
+                                "color": "red",
+                                "value": 80
+                            }
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "id": 11,
+            "title": "📈 Request Rate by Status",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 0,
+                "y": 6
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "sum(rate(nossoflix_http_requests_total{status_code=~\"2..\"}[1m]))",
+                    "legendFormat": "2xx Success",
+                    "refId": "A"
+                },
+                {
+                    "expr": "sum(rate(nossoflix_http_requests_total{status_code=~\"4..\"}[1m]))",
+                    "legendFormat": "4xx Client",
+                    "refId": "B"
+                },
+                {
+                    "expr": "sum(rate(nossoflix_http_requests_total{status_code=\"500\"}[1m]))",
+                    "legendFormat": "500 Internal",
+                    "refId": "C"
+                },
+                {
+                    "expr": "sum(rate(nossoflix_http_requests_total{status_code=\"502\"}[1m]))",
+                    "legendFormat": "502 Bad Gateway",
+                    "refId": "D"
+                },
+                {
+                    "expr": "sum(rate(nossoflix_http_requests_total{status_code=\"503\"}[1m]))",
+                    "legendFormat": "503 Unavailable",
+                    "refId": "E"
+                },
+                {
+                    "expr": "sum(rate(nossoflix_http_requests_total{status_code=\"504\"}[1m]))",
+                    "legendFormat": "504 Timeout",
+                    "refId": "F"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "reqps",
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 15
+                    }
+                }
+            }
+        },
+        {
+            "id": 12,
+            "title": "⏱️ Latency Distribution (P50/P90/P99)",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 7,
+                "w": 12,
+                "x": 12,
+                "y": 6
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.50, sum(rate(nossoflix_http_request_duration_seconds_bucket[1m])) by (le))",
+                    "legendFormat": "P50 (median)",
+                    "refId": "A"
+                },
+                {
+                    "expr": "histogram_quantile(0.90, sum(rate(nossoflix_http_request_duration_seconds_bucket[1m])) by (le))",
+                    "legendFormat": "P90",
+                    "refId": "B"
+                },
+                {
+                    "expr": "histogram_quantile(0.99, sum(rate(nossoflix_http_request_duration_seconds_bucket[1m])) by (le))",
+                    "legendFormat": "P99 (tail)",
+                    "refId": "C"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "s",
+                    "custom": {
+                        "lineWidth": 2
+                    }
+                }
+            }
+        },
+        {
+            "id": 13,
+            "title": "🔥 Chaos Experiments Active",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 5,
+                "w": 12,
+                "x": 0,
+                "y": 13
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_chaos_experiment_active{type=\"latency\"}",
+                    "legendFormat": "⏱️ Latency",
+                    "refId": "A"
+                },
+                {
+                    "expr": "nossoflix_chaos_experiment_active{type=\"error\"}",
+                    "legendFormat": "💥 Error",
+                    "refId": "B"
+                },
+                {
+                    "expr": "nossoflix_chaos_experiment_active{type=\"cpu\"}",
+                    "legendFormat": "💻 CPU",
+                    "refId": "C"
+                },
+                {
+                    "expr": "nossoflix_chaos_experiment_active{type=\"memory\"}",
+                    "legendFormat": "🧠 Memory",
+                    "refId": "D"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "min": 0,
+                    "max": 1,
+                    "custom": {
+                        "lineWidth": 4,
+                        "fillOpacity": 50
+                    }
+                }
+            }
+        },
+        {
+            "id": 14,
+            "title": "⏱️ Chaos Latency Injected (histogram)",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 5,
+                "w": 12,
+                "x": 12,
+                "y": 13
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.50, sum(rate(nossoflix_chaos_latency_injected_seconds_bucket[1m])) by (le))",
+                    "legendFormat": "P50 Injected",
+                    "refId": "A"
+                },
+                {
+                    "expr": "histogram_quantile(0.99, sum(rate(nossoflix_chaos_latency_injected_seconds_bucket[1m])) by (le))",
+                    "legendFormat": "P99 Injected (tail)",
+                    "refId": "B"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "s",
+                    "custom": {
+                        "lineWidth": 2
+                    }
+                }
+            }
+        },
+        {
+            "id": 15,
+            "title": "💥 Errors Injected by Status Code",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 5,
+                "w": 12,
+                "x": 0,
+                "y": 18
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "rate(nossoflix_chaos_errors_injected_total{status_code=\"500\"}[1m])",
+                    "legendFormat": "500 Internal",
+                    "refId": "A"
+                },
+                {
+                    "expr": "rate(nossoflix_chaos_errors_injected_total{status_code=\"502\"}[1m])",
+                    "legendFormat": "502 Bad Gateway",
+                    "refId": "B"
+                },
+                {
+                    "expr": "rate(nossoflix_chaos_errors_injected_total{status_code=\"503\"}[1m])",
+                    "legendFormat": "503 Unavailable",
+                    "refId": "C"
+                },
+                {
+                    "expr": "rate(nossoflix_chaos_errors_injected_total{status_code=\"504\"}[1m])",
+                    "legendFormat": "504 Timeout",
+                    "refId": "D"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "reqps",
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 20
+                    }
+                }
+            }
+        },
+        {
+            "id": 16,
+            "title": "🧠 Memory & GC Pressure",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 5,
+                "w": 12,
+                "x": 12,
+                "y": 18
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_chaos_memory_allocated_mb",
+                    "legendFormat": "Memory Allocated (MB)",
+                    "refId": "A"
+                },
+                {
+                    "expr": "nossoflix_gc_pressure_percent",
+                    "legendFormat": "GC Pressure %",
+                    "refId": "B"
+                },
+                {
+                    "expr": "nossoflix_memory_usage_bytes / 1024 / 1024",
+                    "legendFormat": "Heap Used (MB)",
+                    "refId": "C"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "lineWidth": 2,
+                        "fillOpacity": 10
+                    }
+                }
+            }
+        },
+        {
+            "id": 17,
+            "title": "📊 Requests by Endpoint",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 5,
+                "w": 12,
+                "x": 0,
+                "y": 23
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "sum by (route) (rate(nossoflix_http_requests_total[1m]))",
+                    "legendFormat": "{{route}}",
+                    "refId": "A"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "reqps",
+                    "custom": {
+                        "lineWidth": 2
+                    }
+                }
+            }
+        },
+        {
+            "id": 18,
+            "title": "🎯 SLO Over Time",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 5,
+                "w": 12,
+                "x": 12,
+                "y": 23
+            },
+            "datasource": {
+                "type": "prometheus",
+                "uid": "prometheus"
+            },
+            "targets": [
+                {
+                    "expr": "nossoflix_slo_availability_percent",
+                    "legendFormat": "Availability %",
+                    "refId": "A"
+                },
+                {
+                    "expr": "nossoflix_slo_error_budget_remaining",
+                    "legendFormat": "Error Budget %",
+                    "refId": "B"
+                }
+            ],
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "min": 0,
+                    "max": 100,
+                    "custom": {
+                        "lineWidth": 2
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,82 @@
+groups:
+  - name: nossoflix-alerts
+    rules:
+      # ============================================
+      # SLO ALERTS
+      # ============================================
+
+      - alert: HighErrorRate
+        expr: nossoflix_error_rate > 5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "⚠️ High error rate detected"
+          description: 'Error rate is {{ $value | printf "%.1f" }}% (threshold: 5%)'
+
+      - alert: CriticalErrorRate
+        expr: nossoflix_error_rate > 20
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "🔴 CRITICAL: Error rate too high!"
+          description: 'Error rate is {{ $value | printf "%.1f" }}% (threshold: 20%)'
+
+      - alert: HighLatency
+        expr: nossoflix_request_duration_ms_p99 > 3000
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "⏱️ High latency detected"
+          description: "P99 latency is {{ $value }}ms (threshold: 3000ms)"
+
+      # ============================================
+      # CHAOS ALERTS
+      # ============================================
+
+      - alert: ChaosExperimentActive
+        expr: |
+          nossoflix_chaos_latency_enabled == 1 or 
+          nossoflix_chaos_error_enabled == 1 or 
+          nossoflix_chaos_offline_enabled == 1
+        for: 5s
+        labels:
+          severity: info
+        annotations:
+          summary: "🔥 Chaos experiment is running"
+          description: "A chaos experiment is currently active on NossoFlix"
+
+      - alert: ChaosImpactDetected
+        expr: |
+          (nossoflix_chaos_latency_enabled == 1 or nossoflix_chaos_error_enabled == 1) 
+          and nossoflix_error_rate > 10
+        for: 10s
+        labels:
+          severity: warning
+        annotations:
+          summary: "💥 Chaos impact detected!"
+          description: 'Chaos experiment is causing {{ $value | printf "%.1f" }}% error rate'
+
+      # ============================================
+      # AVAILABILITY ALERTS
+      # ============================================
+
+      - alert: ServiceDegraded
+        expr: nossoflix_requests_failed_total / nossoflix_requests_total * 100 > 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "📉 Service degradation detected"
+          description: "Failure rate above 1% for the last minute"
+
+      - alert: OfflineModeActive
+        expr: nossoflix_chaos_offline_enabled == 1
+        for: 5s
+        labels:
+          severity: critical
+        annotations:
+          summary: "🔌 OFFLINE MODE ACTIVE!"
+          description: "All database operations are being rejected"

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔥 NossoFlix - Chaos Engineering Profissional</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #161b22;
+            padding: 16px 24px;
+            border-bottom: 1px solid #30363d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            background: linear-gradient(135deg, #ff4444, #ff8800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background: #f85149;
+            color: white;
+        }
+
+        .btn-success {
+            background: #238636;
+            color: white;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            height: calc(100vh - 60px);
+        }
+
+        .panel {
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .left-panel {
+            border-right: 1px solid #30363d;
+        }
+
+        .section {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            background: #21262d;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #30363d;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-content {
+            padding: 14px;
+        }
+
+        .badge {
+            font-size: 9px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            background: #30363d;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.active {
+            background: #f85149;
+            color: white;
+            animation: pulse 1s infinite;
+        }
+
+        .badge.warning {
+            background: #d29922;
+            color: white;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            line-height: 1.5;
+            overflow-x: auto;
+            margin-bottom: 10px;
+        }
+
+        .comment {
+            color: #8b949e;
+        }
+
+        .keyword {
+            color: #ff7b72;
+        }
+
+        .function {
+            color: #d2a8ff;
+        }
+
+        .string {
+            color: #a5d6ff;
+        }
+
+        .number {
+            color: #79c0ff;
+        }
+
+        .variable {
+            color: #ffa657;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .config-item {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .config-label {
+            font-size: 10px;
+            color: #8b949e;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .config-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            color: #58a6ff;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .slider-container {
+            flex: 1;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .slider-label {
+            font-size: 11px;
+            color: #8b949e;
+        }
+
+        .slider-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #58a6ff;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            border-radius: 3px;
+            background: #30363d;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #58a6ff;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn.start {
+            background: linear-gradient(135deg, #1f6feb, #388bfd);
+            color: white;
+        }
+
+        .action-btn.stop {
+            background: linear-gradient(135deg, #f85149, #da3633);
+            color: white;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .stat-box {
+            flex: 1;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .stat-label {
+            font-size: 9px;
+            color: #8b949e;
+            margin-top: 2px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .metric-box {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 22px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-label {
+            font-size: 9px;
+            color: #8b949e;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .console {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            height: 150px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            padding: 10px;
+        }
+
+        .log-line {
+            margin-bottom: 3px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .log-time {
+            color: #8b949e;
+        }
+
+        .log-info {
+            color: #58a6ff;
+        }
+
+        .log-warn {
+            color: #d29922;
+        }
+
+        .log-error {
+            color: #f85149;
+        }
+
+        .log-chaos {
+            color: #ff8800;
+        }
+
+        .quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .quick-link {
+            padding: 6px 12px;
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+            color: #58a6ff;
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #30363d;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #238636, #f85149);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>🔥 NossoFlix - Chaos Engineering Profissional</h1>
+        <div class="header-actions">
+            <button class="btn btn-success" onclick="injectAll()">🚀 Inject All</button>
+            <button class="btn btn-danger" onclick="abortAll()">⛔ Abort All</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="panel left-panel">
+            <!-- LATENCY -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">⏱️ Latency Injection</span>
+                    <span class="badge" id="badge-latency">READY</span>
+                </div>
+                <div class="section-content">
+                    <div class="code-block">
+                        <span class="comment">// Latência PROBABILÍSTICA com JITTER</span>
+                        <span class="keyword">if</span> (<span class="function">Math.random</span>() * 100 < <span
+                            class="number" id="lat-prob-code">30</span>) {
+                            <span class="keyword">const</span> jitter = (<span class="function">Math.random</span>() * 2
+                            - 1) * <span class="number" id="lat-jitter-code">500</span>;
+                            <span class="keyword">const</span> delay = <span class="number"
+                                id="lat-delay-code">2000</span> + jitter;
+                            <span class="comment">// 10% chance: cauda longa (2-5x)</span>
+                            <span class="keyword">await</span> <span class="function">sleep</span>(delay);
+                            }
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-container">
+                            <div class="slider-header"><span class="slider-label">Base Delay</span><span
+                                    class="slider-value" id="lat-delay-val">2000ms</span></div>
+                            <input type="range" id="lat-delay" min="100" max="10000" value="2000"
+                                oninput="updateLatencyUI()">
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-container">
+                            <div class="slider-header"><span class="slider-label">Jitter (±)</span><span
+                                    class="slider-value" id="lat-jitter-val">500ms</span></div>
+                            <input type="range" id="lat-jitter" min="0" max="2000" value="500"
+                                oninput="updateLatencyUI()">
+                        </div>
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-container">
+                            <div class="slider-header"><span class="slider-label">Probabilidade</span><span
+                                    class="slider-value" id="lat-prob-val">30%</span></div>
+                            <input type="range" id="lat-prob" min="5" max="100" value="30" oninput="updateLatencyUI()">
+                        </div>
+                    </div>
+
+                    <button class="action-btn start" id="btn-latency" onclick="toggleLatency()">▶️ Injetar
+                        Latência</button>
+
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-value" id="lat-affected">0</div>
+                            <div class="stat-label">Afetadas</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="lat-skipped">0</div>
+                            <div class="stat-label">Ignoradas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ERROR -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">💥 Error Injection</span>
+                    <span class="badge" id="badge-error">READY</span>
+                </div>
+                <div class="section-content">
+                    <div class="code-block">
+                        <span class="comment">// Erros HTTP VARIADOS (simula dependência)</span>
+                        <span class="keyword">if</span> (<span class="function">Math.random</span>() * 100 < <span
+                            class="number" id="err-prob-code">20</span>) {
+                            <span class="keyword">const</span> codes = [<span class="number">500</span>, <span
+                                class="number">502</span>, <span class="number">503</span>, <span
+                                class="number">504</span>];
+                            <span class="keyword">return</span> res.<span class="function">status</span>(codes[<span
+                                class="function">random</span>()]);
+                            <span class="comment">// + Retry-After header para 503</span>
+                            }
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-container">
+                            <div class="slider-header"><span class="slider-label">Probabilidade</span><span
+                                    class="slider-value" id="err-prob-val">20%</span></div>
+                            <input type="range" id="err-prob" min="5" max="100" value="20" oninput="updateErrorUI()">
+                        </div>
+                    </div>
+
+                    <button class="action-btn start" id="btn-error" onclick="toggleError()">▶️ Injetar Erros</button>
+
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-value" id="err-injected">0</div>
+                            <div class="stat-label">Injetados</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="err-skipped">0</div>
+                            <div class="stat-label">Ignorados</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CPU -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">💻 CPU Stress</span>
+                    <span class="badge" id="badge-cpu">READY</span>
+                </div>
+                <div class="section-content">
+                    <div class="code-block">
+                        <span class="comment">// CPU Stress CONTROLÁVEL e REVERSÍVEL</span>
+                        <span class="comment">// Uma única instância, proporcional ao %</span>
+                        <span class="function">setInterval</span>(() => {
+                        <span class="keyword">const</span> workTime = <span class="number" id="cpu-load-code">50</span>;
+                        <span class="comment">// ms/100ms</span>
+                        <span class="keyword">while</span> (Date.now() - start < workTime) <span class="function">
+                            Math.random</span>();
+                            }, <span class="number">100</span>);
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-container">
+                            <div class="slider-header"><span class="slider-label">Target Load</span><span
+                                    class="slider-value" id="cpu-load-val">50%</span></div>
+                            <input type="range" id="cpu-load" min="10" max="90" value="50" oninput="updateCpuUI()">
+                        </div>
+                    </div>
+
+                    <button class="action-btn start" id="btn-cpu" onclick="toggleCpu()">▶️ Iniciar Stress</button>
+
+                    <div class="stats-row">
+                        <div class="stat-box">
+                            <div class="stat-value" id="cpu-cycles">0</div>
+                            <div class="stat-label">Ciclos</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" id="cpu-current">0%</div>
+                            <div class="stat-label">Load Atual</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MEMORY -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">🧠 Memory Pressure</span>
+                    <span class="badge" id="badge-memory">READY</span>
+                </div>
+                <div class="section-content">
+                    <div class="code-block">
+                        <span class="comment">// Memory Pressure GRADUAL e REVERSÍVEL</span>
+                        <span class="comment">// Cresce 5MB/500ms até limite</span>
+                        <span class="keyword">if</span> (currentMB < <span class="number" id="mem-target-code">
+                            100</span>) {
+                            allocations.<span class="function">push</span>(Buffer.<span
+                                class="function">alloc</span>(5MB));
+                            <span class="comment">// GC pressure aumenta progressivamente</span>
+                            }
+                    </div>
+
+                    <div class="slider-row">
+                        <div class="slider-container">
+                            <div class="slider-header"><span class="slider-label">Limite</span><span
+                                    class="slider-value" id="mem-target-val">100 MB</span></div>
+                            <input type="range" id="mem-target" min="10" max="300" value="100"
+                                oninput="updateMemoryUI()">
+                        </div>
+                    </div>
+
+                    <div class="config-grid">
+                        <div class="config-item">
+                            <div class="config-label">Alocado</div>
+                            <div class="config-value" id="mem-current">0 MB</div>
+                        </div>
+                        <div class="config-item">
+                            <div class="config-label">GC Pressure</div>
+                            <div class="config-value" id="mem-gc">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="mem-progress" style="width: 0%"></div>
+                    </div>
+
+                    <button class="action-btn start" id="btn-memory" onclick="toggleMemory()"
+                        style="margin-top: 10px">▶️ Iniciar Pressure</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <!-- METRICS -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">📊 SLO Metrics</span>
+                    <span class="badge" style="background: #238636; color: white;">LIVE</span>
+                </div>
+                <div class="section-content">
+                    <div class="metrics-grid">
+                        <div class="metric-box">
+                            <div class="metric-value" id="m-availability" style="color: #3fb950">100%</div>
+                            <div class="metric-label">Availability</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-value" id="m-error-rate" style="color: #3fb950">0%</div>
+                            <div class="metric-label">Error Rate</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-value" id="m-budget" style="color: #58a6ff">100%</div>
+                            <div class="metric-label">Error Budget</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-value" id="m-total">0</div>
+                            <div class="metric-label">Total Reqs</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-value" id="m-failed">0</div>
+                            <div class="metric-label">Failed</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-value" id="m-circuit" style="color: #3fb950">CLOSED</div>
+                            <div class="metric-label">Circuit</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHAOS STATUS -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">🔥 Active Experiments</span>
+                    <span class="badge" id="chaos-count">0 ACTIVE</span>
+                </div>
+                <div class="section-content">
+                    <div id="chaos-summary" style="font-size: 12px; color: #8b949e;">
+                        Nenhum experimento ativo. Sistema estável.
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONSOLE -->
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">📟 Console</span>
+                    <button onclick="clearConsole()"
+                        style="background: #30363d; border: none; color: #8b949e; padding: 3px 10px; border-radius: 4px; cursor: pointer; font-size: 10px;">Clear</button>
+                </div>
+                <div class="section-content">
+                    <div class="console" id="console"></div>
+                </div>
+            </div>
+
+            <!-- LINKS -->
+            <div class="section">
+                <div class="section-header"><span class="section-title">🔗 Links</span></div>
+                <div class="section-content">
+                    <div class="quick-links">
+                        <a href="http://localhost:4001" target="_blank" class="quick-link">📊 Grafana</a>
+                        <a href="http://localhost:4090" target="_blank" class="quick-link">📈 Prometheus</a>
+                        <a href="http://localhost:4000/health" target="_blank" class="quick-link">❤️ Health</a>
+                        <a href="http://localhost:4000/metrics" target="_blank" class="quick-link">📉 Metrics</a>
+                        <a href="http://localhost:4000/slo/status" target="_blank" class="quick-link">🎯 SLO</a>
+                        <a href="http://localhost:4000/chaos/status" target="_blank" class="quick-link">🔥 Chaos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:4000';
+        const state = { latency: false, error: false, cpu: false, memory: false };
+
+        // UI Updates
+        function updateLatencyUI() {
+            const delay = document.getElementById('lat-delay').value;
+            const jitter = document.getElementById('lat-jitter').value;
+            const prob = document.getElementById('lat-prob').value;
+            document.getElementById('lat-delay-val').textContent = delay + 'ms';
+            document.getElementById('lat-jitter-val').textContent = jitter + 'ms';
+            document.getElementById('lat-prob-val').textContent = prob + '%';
+            document.getElementById('lat-delay-code').textContent = delay;
+            document.getElementById('lat-jitter-code').textContent = jitter;
+            document.getElementById('lat-prob-code').textContent = prob;
+        }
+
+        function updateErrorUI() {
+            const prob = document.getElementById('err-prob').value;
+            document.getElementById('err-prob-val').textContent = prob + '%';
+            document.getElementById('err-prob-code').textContent = prob;
+        }
+
+        function updateCpuUI() {
+            const load = document.getElementById('cpu-load').value;
+            document.getElementById('cpu-load-val').textContent = load + '%';
+            document.getElementById('cpu-load-code').textContent = load;
+        }
+
+        function updateMemoryUI() {
+            const target = document.getElementById('mem-target').value;
+            document.getElementById('mem-target-val').textContent = target + ' MB';
+            document.getElementById('mem-target-code').textContent = target;
+        }
+
+        function updateBadge(type, active, extra = '') {
+            const badge = document.getElementById(`badge-${type}`);
+            const btn = document.getElementById(`btn-${type}`);
+            if (active) {
+                badge.textContent = extra || 'RUNNING';
+                badge.classList.add('active');
+                btn.textContent = '⏹️ Parar';
+                btn.classList.remove('start');
+                btn.classList.add('stop');
+            } else {
+                badge.textContent = 'READY';
+                badge.classList.remove('active');
+                btn.classList.remove('stop');
+                btn.classList.add('start');
+                if (type === 'latency') btn.textContent = '▶️ Injetar Latência';
+                else if (type === 'error') btn.textContent = '▶️ Injetar Erros';
+                else if (type === 'cpu') btn.textContent = '▶️ Iniciar Stress';
+                else if (type === 'memory') btn.textContent = '▶️ Iniciar Pressure';
+            }
+        }
+
+        function log(type, msg) {
+            const c = document.getElementById('console');
+            const time = new Date().toLocaleTimeString();
+            c.innerHTML += `<div class="log-line"><span class="log-time">[${time}]</span><span class="log-${type}">${msg}</span></div>`;
+            c.scrollTop = c.scrollHeight;
+        }
+
+        function clearConsole() { document.getElementById('console').innerHTML = ''; log('info', 'Console cleared'); }
+
+        // Chaos Controls
+        async function toggleLatency() {
+            const enabling = !state.latency;
+            const config = {
+                enabled: enabling,
+                baseDelayMs: parseInt(document.getElementById('lat-delay').value),
+                jitterMs: parseInt(document.getElementById('lat-jitter').value),
+                probability: parseInt(document.getElementById('lat-prob').value)
+            };
+
+            await fetch(`${API}/chaos/latency`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config)
+            });
+
+            state.latency = enabling;
+            updateBadge('latency', enabling);
+            log('chaos', enabling ? `Latência: ${config.baseDelayMs}ms ±${config.jitterMs}ms @ ${config.probability}%` : 'Latência: OFF');
+        }
+
+        async function toggleError() {
+            const enabling = !state.error;
+            const config = {
+                enabled: enabling,
+                probability: parseInt(document.getElementById('err-prob').value),
+                statusCodes: [500, 502, 503, 504]
+            };
+
+            await fetch(`${API}/chaos/error`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config)
+            });
+
+            state.error = enabling;
+            updateBadge('error', enabling);
+            log('chaos', enabling ? `Erros: ${config.probability}% (500/502/503/504)` : 'Erros: OFF');
+        }
+
+        async function toggleCpu() {
+            const enabling = !state.cpu;
+            const config = {
+                enabled: enabling,
+                targetLoad: parseInt(document.getElementById('cpu-load').value)
+            };
+
+            await fetch(`${API}/chaos/cpu`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config)
+            });
+
+            state.cpu = enabling;
+            updateBadge('cpu', enabling);
+            log('chaos', enabling ? `CPU Stress: ${config.targetLoad}%` : 'CPU: OFF');
+        }
+
+        async function toggleMemory() {
+            const enabling = !state.memory;
+            const config = {
+                enabled: enabling,
+                targetMB: parseInt(document.getElementById('mem-target').value)
+            };
+
+            await fetch(`${API}/chaos/memory`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(config)
+            });
+
+            state.memory = enabling;
+            updateBadge('memory', enabling);
+            log('chaos', enabling ? `Memory Pressure: limite ${config.targetMB}MB` : 'Memory: OFF (freed)');
+        }
+
+        async function injectAll() {
+            log('chaos', '🚀 Iniciando TODOS os experimentos...');
+            if (!state.latency) await toggleLatency();
+            if (!state.error) await toggleError();
+            if (!state.cpu) await toggleCpu();
+            if (!state.memory) await toggleMemory();
+        }
+
+        async function abortAll() {
+            log('warn', '⛔ Parando TODOS os experimentos...');
+            await fetch(`${API}/chaos/reset`, { method: 'POST' });
+            state.latency = state.error = state.cpu = state.memory = false;
+            ['latency', 'error', 'cpu', 'memory'].forEach(t => updateBadge(t, false));
+            log('info', '✅ Sistema estabilizado');
+        }
+
+        // Status polling
+        async function fetchStatus() {
+            try {
+                // SLO
+                const slo = await (await fetch(`${API}/slo/status`)).json();
+                const avail = parseFloat(slo.current.availability);
+                const errRate = 100 - avail;
+
+                document.getElementById('m-availability').textContent = slo.current.availability + '%';
+                document.getElementById('m-availability').style.color = avail >= 99.9 ? '#3fb950' : avail >= 99 ? '#d29922' : '#f85149';
+
+                document.getElementById('m-error-rate').textContent = errRate.toFixed(2) + '%';
+                document.getElementById('m-error-rate').style.color = errRate < 1 ? '#3fb950' : errRate < 5 ? '#d29922' : '#f85149';
+
+                document.getElementById('m-budget').textContent = slo.current.errorBudgetRemaining + '%';
+                document.getElementById('m-total').textContent = slo.counters.total;
+                document.getElementById('m-failed').textContent = slo.counters.failed;
+
+                // Circuit
+                const circuit = await (await fetch(`${API}/circuit/status`)).json();
+                document.getElementById('m-circuit').textContent = circuit.state;
+                document.getElementById('m-circuit').style.color = circuit.state === 'CLOSED' ? '#3fb950' : circuit.state === 'HALF-OPEN' ? '#d29922' : '#f85149';
+
+                // Chaos
+                const chaos = await (await fetch(`${API}/chaos/status`)).json();
+
+                // Update stats
+                document.getElementById('lat-affected').textContent = chaos.latency.stats.affected;
+                document.getElementById('lat-skipped').textContent = chaos.latency.stats.skipped;
+                document.getElementById('err-injected').textContent = chaos.error.stats.injected;
+                document.getElementById('err-skipped').textContent = chaos.error.stats.skipped;
+                document.getElementById('cpu-cycles').textContent = chaos.cpu.stats.cycles;
+
+                document.getElementById('mem-current').textContent = chaos.memory.config.currentMB + ' MB';
+                const memProgress = chaos.memory.config.targetMB > 0 ? (chaos.memory.config.currentMB / chaos.memory.config.targetMB) * 100 : 0;
+                document.getElementById('mem-progress').style.width = memProgress + '%';
+                document.getElementById('mem-gc').textContent = memProgress.toFixed(0) + '%';
+
+                // Count active
+                let active = 0;
+                let summary = [];
+                if (chaos.latency.enabled) { active++; summary.push(`Latency: ${chaos.latency.config.probability}%`); state.latency = true; updateBadge('latency', true); }
+                else { state.latency = false; updateBadge('latency', false); }
+
+                if (chaos.error.enabled) { active++; summary.push(`Error: ${chaos.error.config.probability}%`); state.error = true; updateBadge('error', true); }
+                else { state.error = false; updateBadge('error', false); }
+
+                if (chaos.cpu.enabled) { active++; summary.push(`CPU: ${chaos.cpu.config.targetLoad}%`); state.cpu = true; updateBadge('cpu', true); }
+                else { state.cpu = false; updateBadge('cpu', false); }
+
+                if (chaos.memory.enabled) { active++; summary.push(`Memory: ${chaos.memory.config.currentMB}/${chaos.memory.config.targetMB}MB`); state.memory = true; updateBadge('memory', true); }
+                else { state.memory = false; updateBadge('memory', false); }
+
+                document.getElementById('chaos-count').textContent = active > 0 ? `${active} ACTIVE` : '0 ACTIVE';
+                document.getElementById('chaos-count').classList.toggle('active', active > 0);
+                document.getElementById('chaos-summary').innerHTML = active > 0 ? summary.join(' | ') : 'Nenhum experimento ativo. Sistema estável.';
+
+            } catch (e) {
+                // console.error(e);
+            }
+        }
+
+        setInterval(fetchStatus, 1000);
+        fetchStatus();
+        log('info', 'Chaos Panel conectado ao backend');
+    </script>
+</body>
+
+</html>
